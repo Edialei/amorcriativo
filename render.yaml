@@ -1,0 +1,26 @@
+# Blueprint do Render: cria o serviço web do sistema. O banco fica no Neon.
+# Passo a passo no LEIA-ME.md, seção "Hospedagem".
+services:
+  - type: web
+    name: amor-criativo
+    runtime: node
+    plan: free # troque por starter para o sistema não "dormir" após 15 minutos sem uso
+    region: virginia # a mais próxima do Brasil; no Neon use AWS US East 1 (N. Virginia) para as duas ficarem juntas
+    # devDependencies do web (Vite) são necessárias no build, por isso --include=dev
+    buildCommand: npm --prefix server install && npm --prefix web install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/saude
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATABASE_URL
+        sync: false # cole a connection string do Neon (com ?sslmode=require)
+      - key: ADMIN_PIN
+        sync: false # PIN de 4 a 6 números do usuário "admin", usado só na primeira partida
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: TRUST_PROXY
+        value: "1"

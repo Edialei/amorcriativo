@@ -70,7 +70,12 @@ const executadoDireto = process.argv[1] && import.meta.url === pathToFileURL(pro
 if (executadoDireto) {
   try {
     exigirConfig();
-    await garantirBanco();
+    try {
+      await garantirBanco();
+    } catch (erro) {
+      // Em bancos gerenciados (Neon) o banco já existe e o usuário não acessa o banco "postgres"
+      console.warn(`Não foi possível conferir se o banco existe (${erro.message}). Seguindo com a migração.`);
+    }
     await migrar();
     console.log('Banco de dados pronto.');
   } catch (erro) {

@@ -281,3 +281,38 @@ describe('produção, entregas, financeiro e busca', () => {
     assert.equal(aviso.dias, 5);
   });
 });
+
+describe('hospedagem: saúde e fotos no banco', () => {
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+
+  test('o endereço de saúde responde sem login', async () => {
+    const r = await request(app).get('/api/saude');
+    assert.equal(r.status, 200);
+    assert.equal(r.body.ok, true);
+  });
+
+  test('só o administrador envia foto, e ela é entregue pelo banco', async () => {
+    const negado = await vendedor.post(`/api/produtos/${produtoId}/foto`).attach('foto', png, { filename: 'a.png', contentType: 'image/png' });
+    assert.equal(negado.status, 403);
+
+    const ok = await admin.post(`/api/produtos/${produtoId}/foto`).attach('foto', png, { filename: 'a.png', contentType: 'image/png' });
+    assert.equal(ok.status, 200, JSON.stringify(ok.body));
+    assert.match(ok.body.foto, /^[0-9a-f-]{36}\.png$/);
+
+    const foto = await request(app).get(`/uploads/${ok.body.foto}`);
+    assert.equal(foto.status, 200);
+    assert.equal(foto.headers['content-type'], 'image/png');
+    assert.deepEqual(foto.body, png);
+
+    // trocar a foto apaga a anterior
+    const troca = await admin.post(`/api/produtos/${produtoId}/foto`).attach('foto', png, { filename: 'b.png', contentType: 'image/png' });
+    assert.notEqual(troca.body.foto, ok.body.foto);
+    assert.equal((await request(app).get(`/uploads/${ok.body.foto}`)).status, 404);
+  });
+
+  test('recusa arquivo que não é foto e nomes inválidos', async () => {
+    const texto = await admin.post(`/api/produtos/${produtoId}/foto`).attach('foto', Buffer.from('oi'), { filename: 'a.txt', contentType: 'text/plain' });
+    assert.equal(texto.status, 400);
+    assert.equal((await request(app).get('/uploads/..%2F.env')).status, 404);
+  });
+});

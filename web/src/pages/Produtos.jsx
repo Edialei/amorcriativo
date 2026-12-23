@@ -5,6 +5,22 @@ import { useDados } from '../hooks.js';
 import { brl, lerValor, valorParaCampo } from '../fmt.js';
 import { Campo, Erro, Estado, Modal, TituloPagina } from '../ui.jsx';
 
+// Reduz a foto no celular antes de enviar: as fotos ficam no banco e o espaço do plano gratuito é pequeno
+async function reduzirFoto(arquivo, lado = 1000) {
+  try {
+    const imagem = await createImageBitmap(arquivo);
+    const escala = Math.min(1, lado / Math.max(imagem.width, imagem.height));
+    const tela = document.createElement('canvas');
+    tela.width = Math.round(imagem.width * escala);
+    tela.height = Math.round(imagem.height * escala);
+    tela.getContext('2d').drawImage(imagem, 0, 0, tela.width, tela.height);
+    const blob = await new Promise((resolver) => tela.toBlob(resolver, 'image/jpeg', 0.85));
+    return blob ? new File([blob], 'foto.jpg', { type: 'image/jpeg' }) : arquivo;
+  } catch {
+    return arquivo;
+  }
+}
+
 function FormProduto({ inicial, categorias, aoSalvar, aoCancelar }) {
   const [p, setP] = useState({
     nome: '', descricao: '', preco: valorParaCampo(inicial?.preco), categoria_id: '', disponivel: true, ...inicial,
@@ -26,7 +42,7 @@ function FormProduto({ inicial, categorias, aoSalvar, aoCancelar }) {
       let salvo = inicial?.id ? await api.put(`/produtos/${inicial.id}`, corpo) : await api.post('/produtos', corpo);
       if (foto) {
         const formulario = new FormData();
-        formulario.append('foto', foto);
+        formulario.append('foto', await reduzirFoto(foto));
         salvo = await api.enviarArquivo(`/produtos/${salvo.id}/foto`, formulario);
       }
       aoSalvar(salvo);

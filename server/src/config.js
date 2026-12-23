@@ -12,7 +12,6 @@ try {
 
 export const config = {
   raiz,
-  uploads: path.join(raiz, 'server', 'uploads'),
   web: path.join(raiz, 'web', 'dist'),
   porta: Number(process.env.PORT || 3000),
   databaseUrl: process.env.DATABASE_URL,

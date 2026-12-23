@@ -22,7 +22,7 @@ Sistema web para a proprietária controlar vendas, clientes, produtos, produçã
 - A pasta está na unidade de rede **N:**, que não aceita symlinks. Por isso **não há npm workspaces**: raiz, `server` e `web` têm `node_modules` próprios. Não reintroduzir `workspaces`.
 - Pelo mesmo motivo, `web/vite.config.js` usa `resolve.preserveSymlinks: true` (sem isso o Vite resolve N: para um caminho UNC e falha). Não remover.
 - O `.env` fica fora do git e guarda `DATABASE_URL`, `JWT_SECRET` e `ADMIN_PIN`. Nunca imprimir a senha nem colocar o `.env` em commit. Há duas instâncias de PostgreSQL na máquina (portas 5432 e 5433), ambas com senha.
-- Fuso: o pool do `pg` força `America/Recife`. "Hoje" no servidor é sempre `current_date` do banco, nunca a data do Node. No navegador use `hoje()` de `web/src/fmt.js`.
+- Fuso: o pool do `pg` envia `America/Recife` na conexão (exceto pelo pooler do Neon, que recusa; nele vale o `alter database` da migração 003). "Hoje" no servidor é sempre `current_date` do banco, nunca a data do Node. No navegador use `hoje()` de `web/src/fmt.js`.
 - `pg` devolve `date` como texto `AAAA-MM-DD` e `numeric` como número (parsers em `server/src/db.js`). Não converter datas com `new Date()` sem cuidado de fuso.
 
 ## Regras de negócio que não são óbvias
@@ -49,7 +49,14 @@ Produção e entregador **não recebem valores** nem o WhatsApp do cliente: a AP
 
 - `server/src/app.js` monta o Express; `index.js` roda a migração e escuta; `auth.js` tem login por PIN (JWT em cookie httpOnly, bloqueio após 5 erros); `routes/` tem uma rota por tela; `consultas.js` tem as consultas de período usadas por Financeiro e Relatórios.
 - `web/src/` tem `App.jsx` (rotas e layout), `ui.jsx` (componentes comuns, `AcoesStatus`, `PedidoCartao`), `hooks.js` (`useDados`), `fmt.js` (dinheiro, datas, CSV), `menu.js` (menu por perfil e status) e `pages/`.
-- Fotos de produto vão para `server/uploads/` (fora do git).
+- Fotos de produto ficam na tabela `fotos` (bytea) e saem por `GET /uploads/:nome`; o disco do Render é efêmero, então não gravar arquivos em disco. A tela reduz a foto para 1000px antes de enviar.
+
+## Hospedagem
+
+- Produção: Render (serviço web, `render.yaml`) + Neon (PostgreSQL). Passo a passo no `LEIA-ME.md`. Variáveis: `DATABASE_URL` (string direta do Neon, `sslmode=require`), `ADMIN_PIN`, `JWT_SECRET` (gerado), `COOKIE_SECURE=true`, `TRUST_PROXY=1`.
+- O build no Render usa `npm --prefix web install --include=dev` porque o Vite é devDependency e o Render define `NODE_ENV=production`.
+- `/api/saude` é o health check (sem login e sem tocar no banco). A migração roda sozinha a cada partida (`server/src/index.js`).
+- Testes e banco descartável: dá para subir um PostgreSQL temporário com `initdb`/`pg_ctl` do PostgreSQL instalado e rodar `DATABASE_URL=... npm test` sem usar a instância com senha.
 
 ## Ao mexer
 

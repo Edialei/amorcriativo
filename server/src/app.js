@@ -7,7 +7,7 @@ import { autenticar, entrar, sair, dadosPublicos } from './auth.js';
 import { ErroHttp } from './util.js';
 import { rotaClientes } from './routes/clientes.js';
 import { rotaPedidos } from './routes/pedidos.js';
-import { rotaProdutos, rotaCategorias } from './routes/produtos.js';
+import { rotaProdutos, rotaCategorias, rotaFotos } from './routes/produtos.js';
 import { rotaUsuarios } from './routes/usuarios.js';
 import { rotaEntregas } from './routes/entregas.js';
 import { rotaProducao } from './routes/producao.js';
@@ -20,7 +20,8 @@ import { rotaConfiguracoes } from './routes/configuracoes.js';
 export function criarApp() {
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 'loopback');
+  // Atrás do proxy do Render, TRUST_PROXY=1 faz o IP do cliente (e o bloqueio de PIN) funcionar por pessoa
+  app.set('trust proxy', process.env.TRUST_PROXY === '1' ? 1 : 'loopback');
 
   app.use((_req, res, next) => {
     res.set({
@@ -39,6 +40,7 @@ export function criarApp() {
     next();
   });
 
+  api.get('/saude', (_req, res) => res.json({ ok: true }));
   api.post('/auth/entrar', entrar);
   api.post('/auth/sair', sair);
   api.use(autenticar);
@@ -60,8 +62,8 @@ export function criarApp() {
   api.use((_req, _res, next) => next(new ErroHttp(404, 'Rota não encontrada.')));
   app.use('/api', api);
 
-  // Fotos dos produtos (sem listar a pasta)
-  app.use('/uploads', express.static(config.uploads, { index: false, dotfiles: 'deny', maxAge: '7d' }));
+  // Fotos dos produtos, guardadas no banco
+  app.use('/uploads', rotaFotos);
 
   // Em produção o Node também entrega o site já compilado
   const index = path.join(config.web, 'index.html');
@@ -77,7 +79,7 @@ export function criarApp() {
   app.use((erro, _req, res, _next) => {
     if (erro instanceof ErroHttp) return res.status(erro.status).json({ erro: erro.message });
     if (erro.code === '23505') return res.status(409).json({ erro: 'Já existe um cadastro com esses dados (nome, WhatsApp ou usuário repetido).' });
-    if (erro.code === 'LIMIT_FILE_SIZE') return res.status(400).json({ erro: 'A foto é grande demais (máximo 8 MB).' });
+    if (erro.code === 'LIMIT_FILE_SIZE') return res.status(400).json({ erro: 'A foto é grande demais (máximo 5 MB).' });
     if (erro.type === 'entity.parse.failed') return res.status(400).json({ erro: 'Dados inválidos.' });
     console.error(erro);
     res.status(500).json({ erro: 'Algo deu errado no sistema. Tente de novo.' });
