@@ -1,0 +1,209 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { api } from './api.js';
+import { useAuth } from './auth.jsx';
+import { useMensagens } from './hooks.js';
+import {
+  brl, dataBR, dataHoraBR, linkWhatsapp, primeiroNome, rotuloSituacao,
+} from './fmt.js';
+import { LISTA_STATUS, STATUS_INFO, proximoPasso } from './menu.js';
+
+export function StatusBadge({ status }) {
+  const info = STATUS_INFO[status] ?? { rotulo: status, cor: 'amarelo' };
+  return (
+    <span className={`selo selo-${info.cor}`}>
+      <span className="ponto" aria-hidden="true" />
+      {info.rotulo}
+    </span>
+  );
+}
+
+export function SeloPagamento({ situacao }) {
+  const cor = { pago: 'verde', parcial: 'laranja', pendente: 'vermelho' }[situacao] ?? 'amarelo';
+  return <span className={`selo selo-${cor}`}>{rotuloSituacao[situacao] ?? situacao}</span>;
+}
+
+export function Carregando({ texto = 'Carregando…' }) {
+  return <p className="aviso-estado" role="status">{texto}</p>;
+}
+
+export function Erro({ mensagem, aoTentar }) {
+  if (!mensagem) return null;
+  return (
+    <div className="caixa-erro" role="alert">
+      <span>{mensagem}</span>
+      {aoTentar && <button type="button" className="botao botao-claro" onClick={aoTentar}>Tentar de novo</button>}
+    </div>
+  );
+}
+
+export function Vazio({ children }) {
+  return <p className="aviso-estado">{children}</p>;
+}
+
+export function Estado({ carregando, dados, erro, aoTentar, vazio, children }) {
+  if (erro) return <Erro mensagem={erro} aoTentar={aoTentar} />;
+  if (!dados) return carregando ? <Carregando /> : null;
+  if (vazio) return <Vazio>{vazio}</Vazio>;
+  return children;
+}
+
+export function Modal({ titulo, aoFechar, children }) {
+  useEffect(() => {
+    const tecla = (e) => e.key === 'Escape' && aoFechar();
+    document.addEventListener('keydown', tecla);
+    document.body.classList.add('sem-rolagem');
+    return () => {
+      document.removeEventListener('keydown', tecla);
+      document.body.classList.remove('sem-rolagem');
+    };
+  }, [aoFechar]);
+
+  return (
+    <div className="modal-fundo" onMouseDown={(e) => e.target === e.currentTarget && aoFechar()}>
+      <div className="modal" role="dialog" aria-modal="true" aria-label={titulo}>
+        <div className="modal-topo">
+          <h2>{titulo}</h2>
+          <button type="button" className="botao-icone" onClick={aoFechar} aria-label="Fechar">✕</button>
+        </div>
+        <div className="modal-corpo">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+export function Campo({ rotulo, dica, children, className = '' }) {
+  return (
+    <label className={`campo ${className}`}>
+      <span className="campo-rotulo">{rotulo}</span>
+      {children}
+      {dica && <span className="campo-dica">{dica}</span>}
+    </label>
+  );
+}
+
+export function TituloPagina({ titulo, children }) {
+  return (
+    <div className="titulo-pagina">
+      <h1>{titulo}</h1>
+      {children && <div className="titulo-acoes">{children}</div>}
+    </div>
+  );
+}
+
+export const resumoItens = (itens) => itens.map((i) => (i.quantidade > 1 ? `${i.quantidade}× ${i.nome}` : i.nome)).join(', ');
+
+// Botões de mudar o status do pedido. Só mostra o que o perfil pode fazer.
+export function AcoesStatus({ pedido, aoMudar, grande = false }) {
+  const { usuario } = useAuth();
+  const [ocupado, setOcupado] = useState(false);
+  const [erro, setErro] = useState('');
+  const passo = proximoPasso(usuario.perfil, pedido.status);
+
+  async function mudar(status) {
+    setOcupado(true);
+    setErro('');
+    try {
+      await api.patch(`/pedidos/${pedido.id}/status`, { status });
+      aoMudar?.();
+    } catch (e) {
+      setErro(e.message);
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  function escolher(e) {
+    const novo = e.target.value;
+    e.target.value = '';
+    if (!novo) return;
+    if (novo === 'cancelado' && !window.confirm('Cancelar este pedido? Ele deixa de contar nas vendas.')) return;
+    mudar(novo);
+  }
+
+  return (
+    <div className="acoes-status">
+      {passo && (
+        <button type="button" disabled={ocupado} className={`botao botao-principal ${grande ? 'botao-grande' : ''}`} onClick={() => mudar(passo.para)}>
+          {passo.rotulo}
+        </button>
+      )}
+      {usuario.perfil === 'administrador' && (
+        <select className="seletor-status" defaultValue="" onChange={escolher} disabled={ocupado} aria-label="Alterar status do pedido">
+          <option value="">Alterar status…</option>
+          {LISTA_STATUS.filter((s) => s !== pedido.status).map((s) => (
+            <option key={s} value={s}>{STATUS_INFO[s].rotulo}</option>
+          ))}
+        </select>
+      )}
+      {erro && <p className="texto-erro" role="alert">{erro}</p>}
+    </div>
+  );
+}
+
+export function PedidoCartao({ pedido, aoMudar, comAcoes = false }) {
+  const { usuario } = useAuth();
+  const mostraValores = pedido.total !== undefined;
+  const link = usuario.perfil !== 'entregador' ? `/vendas/${pedido.id}` : null;
+  const corpo = (
+    <>
+      <div className="cartao-linha">
+        <strong className="cartao-numero">Pedido #{pedido.numero_fmt}</strong>
+        <StatusBadge status={pedido.status} />
+      </div>
+      <div className="cartao-nome">{pedido.cliente_nome}</div>
+      <div className="cartao-produto">{resumoItens(pedido.itens)}</div>
+      <div className="cartao-linha cartao-rodape">
+        <span>Entrega: {dataBR(pedido.data_entrega).slice(0, 5)}{pedido.hora_entrega ? ` às ${pedido.hora_entrega}` : ''}</span>
+        {mostraValores && (
+          <span className="cartao-valor">
+            {brl(pedido.total)}
+            {pedido.situacao_pagamento !== 'pago' && <SeloPagamento situacao={pedido.situacao_pagamento} />}
+          </span>
+        )}
+      </div>
+    </>
+  );
+  return (
+    <article className={`cartao cartao-${STATUS_INFO[pedido.status]?.cor ?? 'amarelo'}`}>
+      {link ? <Link to={link} className="cartao-link">{corpo}</Link> : <div className="cartao-link">{corpo}</div>}
+      {comAcoes && <AcoesStatus pedido={pedido} aoMudar={aoMudar} />}
+    </article>
+  );
+}
+
+function preencher(modelo, pedido) {
+  return (modelo ?? '')
+    .replaceAll('{nome}', primeiroNome(pedido.cliente_nome))
+    .replaceAll('{numero}', pedido.numero_fmt ?? '');
+}
+
+export function BotoesWhatsapp({ pedido }) {
+  const mensagens = useMensagens();
+  if (!mensagens || !pedido.cliente_whatsapp) return null;
+  const itens = [
+    ['Pedido confirmado', 'msg_confirmado'],
+    ['Saiu para entrega', 'msg_saiu'],
+    ['Pedido entregue', 'msg_entregue'],
+  ];
+  return (
+    <div className="grupo-botoes">
+      {itens.map(([rotulo, chave]) => (
+        <a
+          key={chave}
+          className="botao botao-whats"
+          href={linkWhatsapp(pedido.cliente_whatsapp, preencher(mensagens[chave], pedido))}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          WhatsApp: {rotulo}
+        </a>
+      ))}
+    </div>
+  );
+}
+
+export function EntregueEm({ pedido }) {
+  if (pedido.status !== 'entregue' || !pedido.entregue_em) return null;
+  return <p className="texto-ok">Entregue em {dataHoraBR(pedido.entregue_em)}</p>;
+}

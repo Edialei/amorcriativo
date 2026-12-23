@@ -1,0 +1,13 @@
+{
+  "name": "Amor Criativo PE",
+  "short_name": "Amor Criativo",
+  "description": "Gestão de vendas, produção e entregas da Amor Criativo PE",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF8FB",
+  "theme_color": "#E6007E",
+  "icons": [
+    { "src": "/icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

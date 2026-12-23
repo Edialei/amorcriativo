@@ -1,0 +1,58 @@
+# Amor Criativo PE — sistema de gestão de vendas
+
+Sistema web para a proprietária controlar vendas, clientes, produtos, produção, entregas e financeiro. Stack: React (Vite) + Node/Express 5 + PostgreSQL. JavaScript puro (ESM), sem TypeScript.
+
+## Idioma e estilo
+
+- Toda a interface, mensagens de erro da API, nomes de menu e textos de WhatsApp são em **português do Brasil**. Nunca usar menus ou botões em inglês.
+- Nomes de domínio em português no código e no banco (`pedidos`, `clientes`, `itens_pedido`, `entregador_id`, `situacao_pagamento`). Siga esse padrão em código novo.
+- Marca: rosa `#E6007E` e turquesa `#18BCC9`. Tokens em `:root` de `web/src/styles.css`. Layout mobile-first, botões grandes (mín. 46px), campos com fonte de 16px.
+- Status do pedido (valores no banco): `recebido`, `em_producao`, `pronto`, `saiu_entrega`, `entregue`, `cancelado`. Rótulos e cores em `web/src/menu.js` (`STATUS_INFO`). A cor nunca vem sozinha: sempre com texto.
+
+## Comandos (rodar na raiz)
+
+- `npm run instalar`: instala raiz, `server` e `web`.
+- `npm run migrate`: cria o banco `amor_criativo` se faltar, aplica `server/src/sql/*.sql` e cria o usuário `admin`.
+- `npm run dev`: API em :3000 e tela em :5173 (o Vite faz proxy de `/api` e `/uploads`).
+- `npm run build` e `npm start`: o Node serve `web/dist` na porta 3000.
+- `npm test`: roda `server/test/api.test.js` em um banco separado `<nome>_test`, recriado a cada execução. Não toca nos dados reais.
+
+## Armadilhas deste ambiente
+
+- A pasta está na unidade de rede **N:**, que não aceita symlinks. Por isso **não há npm workspaces**: raiz, `server` e `web` têm `node_modules` próprios. Não reintroduzir `workspaces`.
+- Pelo mesmo motivo, `web/vite.config.js` usa `resolve.preserveSymlinks: true` (sem isso o Vite resolve N: para um caminho UNC e falha). Não remover.
+- O `.env` fica fora do git e guarda `DATABASE_URL`, `JWT_SECRET` e `ADMIN_PIN`. Nunca imprimir a senha nem colocar o `.env` em commit. Há duas instâncias de PostgreSQL na máquina (portas 5432 e 5433), ambas com senha.
+- Fuso: o pool do `pg` força `America/Recife`. "Hoje" no servidor é sempre `current_date` do banco, nunca a data do Node. No navegador use `hoje()` de `web/src/fmt.js`.
+- `pg` devolve `date` como texto `AAAA-MM-DD` e `numeric` como número (parsers em `server/src/db.js`). Não converter datas com `new Date()` sem cuidado de fuso.
+
+## Regras de negócio que não são óbvias
+
+- **Pagamento é derivado**, não gravado: `pago` = soma de `pagamentos`, `falta` = `total − pago`, `situacao_pagamento` calculada em `server/src/pedidos-consulta.js` (`mapearPedido`). Não criar coluna de situação.
+- Faturamento, painel e relatórios contam pedidos **não cancelados**, pela **data da venda** (`data_venda`). Entregas e produção usam `data_entrega`.
+- Itens do pedido guardam `nome` e `preco_unitario` da hora da venda; mudar o preço do produto não altera pedidos antigos.
+- O pedido tem endereço próprio (cópia no momento da venda) e `destinatario`, porque presente costuma ir para outra pessoa.
+- WhatsApp do cliente é salvo só com dígitos, sem o 55 (`normalizarWhatsapp` em `routes/clientes.js`); o link `wa.me` adiciona o 55 (`linkWhatsapp` em `web/src/fmt.js`). Textos das mensagens ficam na tabela `configuracoes` com `{nome}` e `{numero}`.
+- `entregue_em` é gravado pelo servidor ao mudar para `entregue` e limpo se sair desse status.
+
+## Permissões (aplicadas no servidor; o menu do front é só conforto)
+
+| Perfil | Pode |
+|---|---|
+| administrador | tudo, inclusive usuários, preços, financeiro, relatórios, configurações |
+| vendedor | vendas, clientes, produtos (consulta), pagamentos, painel, calendário, busca |
+| producao | ver pedidos e produtos, tela Produção, status `em_producao` e `pronto` |
+| entregador | só entregas dele ou sem entregador, status `saiu_entrega` e `entregue` |
+
+Produção e entregador **não recebem valores** nem o WhatsApp do cliente: a API remove esses campos em `mapearPedido`. Ao criar rota nova que devolva pedidos, use `listarPedidos`/`buscarPedido` em vez de consultar direto, para não vazar valores.
+
+## Estrutura
+
+- `server/src/app.js` monta o Express; `index.js` roda a migração e escuta; `auth.js` tem login por PIN (JWT em cookie httpOnly, bloqueio após 5 erros); `routes/` tem uma rota por tela; `consultas.js` tem as consultas de período usadas por Financeiro e Relatórios.
+- `web/src/` tem `App.jsx` (rotas e layout), `ui.jsx` (componentes comuns, `AcoesStatus`, `PedidoCartao`), `hooks.js` (`useDados`), `fmt.js` (dinheiro, datas, CSV), `menu.js` (menu por perfil e status) e `pages/`.
+- Fotos de produto vão para `server/uploads/` (fora do git).
+
+## Ao mexer
+
+- Mudança de esquema: nova migração `server/src/sql/00N_*.sql`, nunca editar uma já aplicada. A tabela `_migracoes` controla o que rodou.
+- Mudou regra de pedido, pagamento, permissão ou relatório: atualize `server/test/api.test.js` e rode `npm test`.
+- Depois de mexer na tela, rode `npm run build` para pegar erros de compilação.
