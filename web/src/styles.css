@@ -87,7 +87,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--rosa); outline: 
   background: #fff; border-bottom: 3px solid var(--rosa);
 }
 .logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.05rem; color: var(--tinta); }
-.logo img { display: block; border-radius: 50%; box-shadow: 0 0 0 1px var(--rosa-claro); }
+.logo img { display: block; height: 40px; width: auto; }
 .busca-topo { order: 5; flex: 1 1 100%; display: flex; gap: 4px; }
 .usuario-topo { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .usuario-nome { display: none; flex-direction: column; line-height: 1.1; font-weight: 700; text-align: right; }
@@ -133,7 +133,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--rosa); outline: 
   .estrutura { grid-template-columns: 260px minmax(0, 1fr); grid-template-areas: 'menu topo' 'menu conteudo'; }
   .topo { grid-area: topo; flex-wrap: nowrap; padding-top: 10px; }
   .topo > .logo, .botao-menu, .menu-gaveta-topo .botao-icone { display: none; }
-  .menu-gaveta-topo .logo img { width: 96px; height: 96px; }
+  .menu-gaveta-topo .logo img { width: 170px; height: auto; margin: 6px 0 2px 6px; }
   .busca-topo { order: 0; flex: 1 1 auto; max-width: 480px; }
   .usuario-nome { display: flex; }
   .botao-nova-topo { position: static; min-height: 46px; padding: 10px 18px; border-radius: 12px; box-shadow: none; }
@@ -316,7 +316,7 @@ a.cartao-link:hover, .cartao:has(a.cartao-link:hover) { border-color: var(--rosa
 /* Login */
 .login-tela { min-height: 100%; display: grid; place-items: center; padding: 20px; background: linear-gradient(160deg, var(--rosa-claro), var(--turquesa-claro)); }
 .login-caixa { width: min(420px, 100%); display: flex; flex-direction: column; gap: 8px; align-items: stretch; padding: 28px 22px; background: #fff; border-radius: 22px; box-shadow: 0 10px 40px rgba(179, 0, 98, 0.18); }
-.login-logo { align-self: center; width: 150px; height: 150px; border-radius: 50%; }
+.login-logo { align-self: center; width: min(240px, 70%); height: auto; margin-bottom: 4px; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .login-caixa h1 { text-align: center; }
 .login-caixa h1 b { color: var(--turquesa-escuro); }

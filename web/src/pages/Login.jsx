@@ -26,7 +26,7 @@ export default function Login() {
   return (
     <div className="login-tela">
       <form className="login-caixa" onSubmit={enviar}>
-        <img src="/logo.png" className="login-logo" width="150" height="150" alt="" />
+        <img src="/logo.png" className="login-logo" width="240" height="155" alt="" />
         <h1 className="so-leitor">Amor Criativo <b>PE</b></h1>
         <p className="login-sub">Entre com seu usuário e PIN</p>
         <Campo rotulo="Usuário">

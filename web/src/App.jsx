@@ -22,7 +22,7 @@ import Icone from './icones.jsx';
 function Logo() {
   return (
     <span className="logo">
-      <img src="/logo.png" width="48" height="48" alt="Amor Criativo PE" />
+      <img src="/logo.png" width="62" height="40" alt="Amor Criativo PE" />
     </span>
   );
 }
