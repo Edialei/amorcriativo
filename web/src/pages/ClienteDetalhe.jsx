@@ -6,6 +6,7 @@ import { useDados } from '../hooks.js';
 import { brl, dataBR, linkWhatsapp, telefone } from '../fmt.js';
 import { Campo, Estado, Modal, PedidoCartao, TituloPagina, resumoItens } from '../ui.jsx';
 import { FormCliente } from './Clientes.jsx';
+import Icone from '../icones.jsx';
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
@@ -39,7 +40,7 @@ function DatasImportantes({ cliente, aoMudar }) {
       <ul className="lista-simples">
         {cliente.datas.map((d) => (
           <li key={d.id} className="linha-pagamento">
-            <span>🎂 {d.descricao} · {String(d.dia).padStart(2, '0')}/{String(d.mes).padStart(2, '0')}</span>
+            <span><Icone nome="bolo" tamanho={16} /> {d.descricao} · {String(d.dia).padStart(2, '0')}/{String(d.mes).padStart(2, '0')}</span>
             <button type="button" className="botao-texto" onClick={() => remover(d.id)}>Remover</button>
           </li>
         ))}

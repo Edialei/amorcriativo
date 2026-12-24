@@ -17,6 +17,7 @@ import Relatorios from './pages/Relatorios.jsx';
 import Calendario from './pages/Calendario.jsx';
 import Configuracoes from './pages/Configuracoes.jsx';
 import Busca from './pages/Busca.jsx';
+import Icone from './icones.jsx';
 
 function Logo() {
   return (
@@ -45,7 +46,7 @@ function CaixaBusca() {
         placeholder="Buscar cliente, telefone, pedido, bairro…"
         aria-label="Busca geral"
       />
-      <button type="submit" className="botao-icone" aria-label="Buscar">🔍</button>
+      <button type="submit" className="botao-icone" aria-label="Buscar"><Icone nome="buscar" /></button>
     </form>
   );
 }
@@ -62,7 +63,7 @@ function Estrutura() {
   return (
     <div className="estrutura">
       <header className="topo">
-        <button type="button" className="botao-icone botao-menu" onClick={() => setMenuAberto(true)} aria-label="Abrir menu">☰</button>
+        <button type="button" className="botao-icone botao-menu" onClick={() => setMenuAberto(true)} aria-label="Abrir menu"><Icone nome="menu" /></button>
         <Logo />
         {podeBuscar && <CaixaBusca />}
         {podeVender && (
@@ -77,11 +78,11 @@ function Estrutura() {
       <nav className={`menu-lateral ${menuAberto ? 'aberto' : ''}`} aria-label="Menu principal">
         <div className="menu-gaveta-topo">
           <Logo />
-          <button type="button" className="botao-icone" onClick={fechar} aria-label="Fechar menu">✕</button>
+          <button type="button" className="botao-icone" onClick={fechar} aria-label="Fechar menu"><Icone nome="fechar" /></button>
         </div>
         {itens.map((m) => (
           <NavLink key={m.rota} to={m.rota} onClick={fechar} className="menu-item">
-            <span className="menu-icone" aria-hidden="true">{m.icone}</span>{m.rotulo}
+            <Icone nome={m.icone} className="menu-icone" />{m.rotulo}
           </NavLink>
         ))}
         <div className="menu-rodape">
@@ -98,11 +99,11 @@ function Estrutura() {
       <nav className="barra-inferior" aria-label="Atalhos">
         {principais.map((m) => (
           <NavLink key={m.rota} to={m.rota} className="barra-item">
-            <span aria-hidden="true">{m.icone}</span>{m.rotulo}
+            <Icone nome={m.icone} />{m.rotulo}
           </NavLink>
         ))}
         <button type="button" className="barra-item" onClick={() => setMenuAberto(true)}>
-          <span aria-hidden="true">☰</span>Menu
+          <Icone nome="menu" />Menu
         </button>
       </nav>
     </div>

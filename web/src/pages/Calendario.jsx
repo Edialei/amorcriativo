@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { useDados } from '../hooks.js';
 import { dataBR, diaDaSemana, diaMesBR, hoje, mesAtual, nomeDoMes, somarMeses } from '../fmt.js';
 import { Estado, TituloPagina } from '../ui.jsx';
+import Icone from '../icones.jsx';
 
 const SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
@@ -40,7 +41,7 @@ export default function Calendario() {
           <ul className="lista-simples">
             {proximas.dados.slice(0, 8).map((a) => (
               <li key={`${a.origem}-${a.titulo}-${a.cliente_id ?? ''}-${a.data}`} className="aviso-data">
-                <span aria-hidden="true">{a.origem === 'cliente' ? '🔔' : '🎉'}</span>
+                <Icone nome={a.origem === 'cliente' ? 'sino' : 'estrela'} tamanho={18} />
                 <span>{textoProxima(a)}</span>
                 <small>{diaMesBR(a.data)}</small>
               </li>
@@ -75,9 +76,9 @@ export default function Calendario() {
               >
                 <span className="cal-numero">{d}</span>
                 <span className="cal-marcas">
-                  {info?.entregas.length > 0 && <span className="marca marca-entrega" title="Entregas">🚚{info.entregas.length}</span>}
-                  {info?.datas.length > 0 && <span className="marca marca-data" title="Aniversários e datas">🎂{info.datas.length}</span>}
-                  {info?.eventos.length > 0 && <span className="marca marca-evento" title={info.eventos.map((e) => e.titulo).join(', ')}>🎉</span>}
+                  {info?.entregas.length > 0 && <span className="marca marca-entrega" title="Entregas"><Icone nome="entregas" tamanho={14} />{info.entregas.length}</span>}
+                  {info?.datas.length > 0 && <span className="marca marca-data" title="Aniversários e datas"><Icone nome="bolo" tamanho={14} />{info.datas.length}</span>}
+                  {info?.eventos.length > 0 && <span className="marca marca-evento" title={info.eventos.map((e) => e.titulo).join(', ')}><Icone nome="estrela" tamanho={14} /></span>}
                 </span>
               </button>
             );
@@ -91,12 +92,12 @@ export default function Calendario() {
             : (
               <>
                 {doDia.eventos.map((e) => (
-                  <p key={e.id} className="aviso-data"><span aria-hidden="true">🎉</span> <b>{e.titulo}</b> <small>{e.tipo === 'campanha' ? 'campanha' : 'data comemorativa'}</small></p>
+                  <p key={e.id} className="aviso-data"><Icone nome="estrela" tamanho={18} /> <b>{e.titulo}</b> <small>{e.tipo === 'campanha' ? 'campanha' : 'data comemorativa'}</small></p>
                 ))}
                 {doDia.datas.map((d) => (
-                  <p key={d.id} className="aviso-data"><span aria-hidden="true">🎂</span> <Link to={`/clientes/${d.cliente_id}`}>{d.cliente}</Link> — {d.descricao}</p>
+                  <p key={d.id} className="aviso-data"><Icone nome="bolo" tamanho={18} /> <Link to={`/clientes/${d.cliente_id}`}>{d.cliente}</Link> — {d.descricao}</p>
                 ))}
-                {doDia.vendas > 0 && <p className="aviso-data"><span aria-hidden="true">🛍️</span> {doDia.vendas} pedido(s) registrado(s) neste dia</p>}
+                {doDia.vendas > 0 && <p className="aviso-data"><Icone nome="vendas" tamanho={18} /> {doDia.vendas} pedido(s) registrado(s) neste dia</p>}
                 {doDia.entregas.length > 0 && (
                   <ul className="lista-entregas-resumo">
                     {doDia.entregas.map((e) => (

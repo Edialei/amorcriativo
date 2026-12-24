@@ -4,6 +4,7 @@ import { useAuth } from '../auth.jsx';
 import { useDados } from '../hooks.js';
 import { brl, lerValor, valorParaCampo } from '../fmt.js';
 import { Campo, Erro, Estado, Modal, TituloPagina } from '../ui.jsx';
+import Icone from '../icones.jsx';
 
 // Reduz a foto no celular antes de enviar: as fotos ficam no banco e o espaço do plano gratuito é pequeno
 async function reduzirFoto(arquivo, lado = 1000) {
@@ -110,7 +111,7 @@ export default function Produtos() {
           {dados?.map((p) => (
             <article key={p.id} className={`produto ${p.disponivel ? '' : 'produto-indisponivel'}`}>
               <div className="produto-foto">
-                {p.foto ? <img src={`/uploads/${p.foto}`} alt={p.nome} loading="lazy" /> : <span aria-hidden="true">🎁</span>}
+                {p.foto ? <img src={`/uploads/${p.foto}`} alt={p.nome} loading="lazy" /> : <Icone nome="produtos" tamanho={44} />}
               </div>
               <div className="produto-info">
                 <strong>{p.nome}</strong>

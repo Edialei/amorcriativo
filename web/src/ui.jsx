@@ -7,6 +7,7 @@ import {
   brl, dataBR, dataHoraBR, linkWhatsapp, primeiroNome, rotuloSituacao,
 } from './fmt.js';
 import { LISTA_STATUS, STATUS_INFO, proximoPasso } from './menu.js';
+import Icone from './icones.jsx';
 
 export function StatusBadge({ status }) {
   const info = STATUS_INFO[status] ?? { rotulo: status, cor: 'amarelo' };
@@ -64,7 +65,7 @@ export function Modal({ titulo, aoFechar, children }) {
       <div className="modal" role="dialog" aria-modal="true" aria-label={titulo}>
         <div className="modal-topo">
           <h2>{titulo}</h2>
-          <button type="button" className="botao-icone" onClick={aoFechar} aria-label="Fechar">✕</button>
+          <button type="button" className="botao-icone" onClick={aoFechar} aria-label="Fechar"><Icone nome="fechar" /></button>
         </div>
         <div className="modal-corpo">{children}</div>
       </div>

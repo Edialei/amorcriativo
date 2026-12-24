@@ -6,6 +6,7 @@ import { useDados } from '../hooks.js';
 import { dataBR, diaDaSemana, hoje, somarDias } from '../fmt.js';
 import { LISTA_STATUS, STATUS_INFO } from '../menu.js';
 import { AcoesStatus, EntregueEm, Estado, StatusBadge, TituloPagina, resumoItens } from '../ui.jsx';
+import Icone from '../icones.jsx';
 
 function linkMapa(p) {
   const rua = [p.endereco, p.endereco_numero].filter(Boolean).join(' ');
@@ -50,7 +51,7 @@ export default function Entregas() {
         </select>
       </div>
 
-      <h2 className="titulo-dia">🚚 Entregas — {dataBR(data)} <small>({diaDaSemana(data)})</small></h2>
+      <h2 className="titulo-dia"><Icone nome="entregas" /> Entregas — {dataBR(data)} <small>({diaDaSemana(data)})</small></h2>
 
       <Estado dados={dados} erro={erro} carregando={carregando} aoTentar={recarregar} vazio={dados?.length === 0 && 'Nenhuma entrega encontrada para este dia.'}>
         <ol className="lista-entregas">
@@ -59,12 +60,12 @@ export default function Entregas() {
               <div className="entrega-hora">{p.hora_entrega ?? 'Sem hora'}</div>
               <div className="entrega-corpo">
                 <div className="cartao-linha">
-                  <span className="entrega-nome">👤 {p.cliente_nome}</span>
+                  <span className="entrega-nome"><Icone nome="usuario" tamanho={18} /> {p.cliente_nome}</span>
                   <StatusBadge status={p.status} />
                 </div>
                 {p.destinatario && <div className="entrega-linha">Quem recebe: <b>{p.destinatario}</b></div>}
-                <div className="entrega-linha">🎁 {resumoItens(p.itens)}</div>
-                <div className="entrega-linha">📍 <b>{p.bairro || 'Bairro não informado'}</b></div>
+                <div className="entrega-linha"><Icone nome="produtos" tamanho={18} /> {resumoItens(p.itens)}</div>
+                <div className="entrega-linha"><Icone nome="local" tamanho={18} /> <b>{p.bairro || 'Bairro não informado'}</b></div>
                 <div className="entrega-endereco">
                   {[p.endereco, p.endereco_numero].filter(Boolean).join(', ')}
                   {p.complemento ? ` · ${p.complemento}` : ''}

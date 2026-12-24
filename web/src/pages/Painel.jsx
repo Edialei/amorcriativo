@@ -3,6 +3,7 @@ import { api } from '../api.js';
 import { useDados } from '../hooks.js';
 import { brl, diaMesBR, dataBR, diaDaSemana } from '../fmt.js';
 import { Estado, PedidoCartao, TituloPagina, resumoItens } from '../ui.jsx';
+import Icone from '../icones.jsx';
 
 function Bloco({ rotulo, valor, destaque, dica }) {
   return (
@@ -53,7 +54,7 @@ export default function Painel() {
                 <ul className="lista-simples">
                   {dados.avisos.map((a) => (
                     <li key={`${a.origem}-${a.titulo}-${a.cliente_id ?? ''}-${a.data}`} className="aviso-data">
-                      <span aria-hidden="true">{a.origem === 'cliente' ? '🔔' : '🎉'}</span>
+                      <Icone nome={a.origem === 'cliente' ? 'sino' : 'estrela'} tamanho={18} />
                       <span>{fraseAviso(a)}</span>
                       <small>{diaMesBR(a.data)}</small>
                     </li>
