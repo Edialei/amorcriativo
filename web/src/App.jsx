@@ -139,7 +139,14 @@ const pagina = (rota, elemento) => {
 export default function App() {
   const { usuario } = useAuth();
 
-  if (usuario === undefined) return <p className="aviso-estado tela-cheia">Carregando…</p>;
+  if (usuario === undefined) {
+    return (
+      <div className="tela-cheia tela-abrindo" role="status">
+        <img src="/monograma.png" alt="" width="96" height="83" />
+        <span className="so-leitor">Carregando…</span>
+      </div>
+    );
+  }
   if (usuario === null) return <Login />;
 
   const gestao = ['administrador', 'vendedor'];

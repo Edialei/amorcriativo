@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from './api.js';
 import { useAuth } from './auth.jsx';
@@ -33,8 +33,44 @@ export function SeloPagamento({ situacao }) {
   return <span className={`selo selo-${cor}`}>{rotuloSituacao[situacao] ?? situacao}</span>;
 }
 
+// Esqueleto de carregamento: blocos que pulsam no lugar do texto "Carregando…".
 export function Carregando({ texto = 'Carregando…' }) {
-  return <p className="aviso-estado" role="status">{texto}</p>;
+  return (
+    <div className="esqueleto-grupo" role="status" aria-live="polite">
+      <span className="so-leitor">{texto}</span>
+      <div className="esqueleto esqueleto-titulo" aria-hidden="true" />
+      <div className="esqueleto esqueleto-cartao" aria-hidden="true" />
+      <div className="esqueleto esqueleto-cartao" aria-hidden="true" />
+      <div className="esqueleto esqueleto-cartao" aria-hidden="true" />
+    </div>
+  );
+}
+
+// Avisos rápidos que somem sozinhos ("Pagamento registrado.", "Pedido entregue!").
+const ContextoAviso = createContext(() => {});
+export const useAviso = () => useContext(ContextoAviso);
+
+export function AvisosProvider({ children }) {
+  const [avisos, setAvisos] = useState([]);
+  const proximo = useRef(1);
+  const avisar = useCallback((texto, { festa = false } = {}) => {
+    const id = proximo.current++;
+    setAvisos((a) => [...a.slice(-2), { id, texto, festa }]);
+    setTimeout(() => setAvisos((a) => a.filter((x) => x.id !== id)), 3800);
+  }, []);
+  return (
+    <ContextoAviso.Provider value={avisar}>
+      {children}
+      <div className="avisos" role="status" aria-live="polite">
+        {avisos.map((a) => (
+          <div key={a.id} className={`aviso-rapido ${a.festa ? 'aviso-festa' : ''}`}>
+            <Icone nome="coracao" tamanho={20} className="aviso-coracao" />
+            {a.texto}
+          </div>
+        ))}
+      </div>
+    </ContextoAviso.Provider>
+  );
 }
 
 export function Erro({ mensagem, aoTentar }) {
@@ -108,6 +144,7 @@ export function AcoesStatus({ pedido, aoMudar, grande = false }) {
   const { usuario } = useAuth();
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState('');
+  const avisar = useAviso();
   const passo = proximoPasso(usuario.perfil, pedido.status);
 
   async function mudar(status) {
@@ -115,6 +152,8 @@ export function AcoesStatus({ pedido, aoMudar, grande = false }) {
     setErro('');
     try {
       await api.patch(`/pedidos/${pedido.id}/status`, { status });
+      if (status === 'entregue') avisar('Pedido entregue! Mais um cliente feliz.', { festa: true });
+      else avisar(`Pedido #${pedido.numero_fmt}: ${STATUS_INFO[status]?.rotulo ?? status}.`);
       aoMudar?.();
     } catch (e) {
       setErro(e.message);

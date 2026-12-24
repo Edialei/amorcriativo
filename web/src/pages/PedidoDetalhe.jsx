@@ -7,7 +7,7 @@ import {
   brl, dataBR, dataHoraBR, diaDaSemana, lerValor, rotuloForma, telefone,
 } from '../fmt.js';
 import {
-  AcoesStatus, BotoesWhatsapp, Campo, Estado, EntregueEm, SeloPagamento, StatusBadge, TituloPagina,
+  AcoesStatus, BotoesWhatsapp, Campo, Estado, EntregueEm, SeloPagamento, StatusBadge, TituloPagina, useAviso,
 } from '../ui.jsx';
 
 function Linha({ rotulo, children }) {
@@ -32,6 +32,7 @@ function Pagamentos({ pedido, aoMudar }) {
   const [erro, setErro] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const gestao = ['administrador', 'vendedor'].includes(usuario.perfil);
+  const avisar = useAviso();
 
   async function registrar(e, quanto = lerValor(valor)) {
     e?.preventDefault();
@@ -40,6 +41,7 @@ function Pagamentos({ pedido, aoMudar }) {
     try {
       await api.post(`/pedidos/${pedido.id}/pagamentos`, { valor: quanto, forma });
       setValor('');
+      avisar('Pagamento registrado.');
       aoMudar();
     } catch (err) {
       setErro(err.message);

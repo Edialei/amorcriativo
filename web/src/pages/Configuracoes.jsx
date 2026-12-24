@@ -4,7 +4,7 @@ import { useAuth } from '../auth.jsx';
 import { limparCacheMensagens, useDados } from '../hooks.js';
 import { dataBR } from '../fmt.js';
 import { rotuloPerfil } from '../menu.js';
-import { Campo, Erro, Estado, Modal, TituloPagina } from '../ui.jsx';
+import { Campo, Erro, Estado, Modal, TituloPagina, useAviso } from '../ui.jsx';
 
 function FormUsuario({ inicial, aoSalvar, aoCancelar }) {
   const { usuario: eu } = useAuth();
@@ -153,6 +153,7 @@ function MensagensWhatsapp() {
   const { dados, erro, carregando, recarregar } = useDados(() => api.get('/configuracoes'));
   const [textos, setTextos] = useState({});
   const [msg, setMsg] = useState('');
+  const avisar = useAviso();
 
   useEffect(() => {
     if (dados) setTextos(dados);
@@ -164,7 +165,7 @@ function MensagensWhatsapp() {
     try {
       await api.put('/configuracoes', textos);
       limparCacheMensagens();
-      setMsg('Mensagens salvas.');
+      avisar('Mensagens salvas.');
       recarregar();
     } catch (err) {
       setMsg(err.message);
@@ -183,7 +184,7 @@ function MensagensWhatsapp() {
             </Campo>
           ))}
           <button type="submit" className="botao botao-principal">Salvar mensagens</button>
-          {msg && <p className="texto-ok" role="status">{msg}</p>}
+          {msg && <p className="texto-erro" role="alert">{msg}</p>}
         </form>
       </Estado>
     </section>

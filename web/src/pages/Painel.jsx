@@ -143,7 +143,7 @@ export default function Painel() {
               <section className="secao">
                 <h2>Pedidos de hoje</h2>
                 {dados.pedidosHoje.length === 0
-                  ? <p className="aviso-estado">Nenhum pedido registrado hoje ainda.</p>
+                  ? <p className="aviso-estado">Nenhum pedido hoje ainda. Que tal a primeira venda do dia?</p>
                   : dados.pedidosHoje.map((p) => <PedidoCartao key={p.id} pedido={p} />)}
               </section>
 
