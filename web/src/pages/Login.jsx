@@ -26,12 +26,8 @@ export default function Login() {
   return (
     <div className="login-tela">
       <form className="login-caixa" onSubmit={enviar}>
-        <svg viewBox="0 0 512 512" width="72" height="72" aria-hidden="true">
-          <rect width="512" height="512" rx="112" fill="#E6007E" />
-          <path d="M256 400C150 320 104 268 104 208c0-44 34-76 76-76 32 0 60 18 76 46 16-28 44-46 76-46 42 0 76 32 76 76 0 60-46 112-152 192z" fill="#fff" />
-          <circle cx="256" cy="212" r="34" fill="#18BCC9" />
-        </svg>
-        <h1>Amor Criativo <b>PE</b></h1>
+        <img src="/logo.png" className="login-logo" width="150" height="150" alt="" />
+        <h1 className="so-leitor">Amor Criativo <b>PE</b></h1>
         <p className="login-sub">Entre com seu usuário e PIN</p>
         <Campo rotulo="Usuário">
           <input
