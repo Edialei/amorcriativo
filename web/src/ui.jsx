@@ -9,6 +9,15 @@ import {
 import { LISTA_STATUS, STATUS_INFO, proximoPasso } from './menu.js';
 import Icone from './icones.jsx';
 
+// Avatar com as iniciais do nome e uma cor estável derivada do nome.
+export function Avatar({ nome = '', className = '' }) {
+  const partes = nome.trim().split(/\s+/).filter(Boolean);
+  const iniciais = ((partes[0]?.[0] ?? '') + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase() || '?';
+  let soma = 0;
+  for (const c of nome) soma += c.charCodeAt(0);
+  return <span className={`avatar avatar-${soma % 6} ${className}`.trim()} aria-hidden="true">{iniciais}</span>;
+}
+
 export function StatusBadge({ status }) {
   const info = STATUS_INFO[status] ?? { rotulo: status, cor: 'amarelo' };
   return (

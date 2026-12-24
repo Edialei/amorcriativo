@@ -18,6 +18,7 @@ import Calendario from './pages/Calendario.jsx';
 import Configuracoes from './pages/Configuracoes.jsx';
 import Busca from './pages/Busca.jsx';
 import Icone from './icones.jsx';
+import { Avatar } from './ui.jsx';
 
 function Logo() {
   return (
@@ -51,13 +52,22 @@ function CaixaBusca() {
   );
 }
 
+function ItemBarra({ m }) {
+  return (
+    <NavLink to={m.rota} className="barra-item">
+      <span className="barra-icone"><Icone nome={m.icone} /></span>{m.rotulo}
+    </NavLink>
+  );
+}
+
 function Estrutura() {
   const { usuario, sair } = useAuth();
   const [menuAberto, setMenuAberto] = useState(false);
   const itens = menuDoPerfil(usuario.perfil);
   const podeBuscar = ['administrador', 'vendedor'].includes(usuario.perfil);
   const podeVender = podeBuscar;
-  const principais = itens.slice(0, 4);
+  const principais = podeVender ? itens.slice(0, 3) : itens.slice(0, 4);
+  const lado = podeVender ? 2 : principais.length;
   const fechar = () => setMenuAberto(false);
 
   return (
@@ -81,12 +91,15 @@ function Estrutura() {
           <button type="button" className="botao-icone" onClick={fechar} aria-label="Fechar menu"><Icone nome="fechar" /></button>
         </div>
         {itens.map((m) => (
-          <NavLink key={m.rota} to={m.rota} onClick={fechar} className="menu-item">
-            <Icone nome={m.icone} className="menu-icone" />{m.rotulo}
+          <NavLink key={m.rota} to={m.rota} onClick={fechar} className={`menu-item tom-${m.icone}`}>
+            <span className="menu-icone-caixa"><Icone nome={m.icone} tamanho={20} /></span>{m.rotulo}
           </NavLink>
         ))}
         <div className="menu-rodape">
-          <span>{usuario.nome} · {rotuloPerfil[usuario.perfil]}</span>
+          <span className="menu-usuario">
+            <Avatar nome={usuario.nome} />
+            <span><b>{usuario.nome}</b>{rotuloPerfil[usuario.perfil]}</span>
+          </span>
           <button type="button" className="botao botao-claro" onClick={sair}>Sair</button>
         </div>
       </nav>
@@ -97,13 +110,15 @@ function Estrutura() {
       </main>
 
       <nav className="barra-inferior" aria-label="Atalhos">
-        {principais.map((m) => (
-          <NavLink key={m.rota} to={m.rota} className="barra-item">
-            <Icone nome={m.icone} />{m.rotulo}
+        {principais.slice(0, lado).map((m) => <ItemBarra key={m.rota} m={m} />)}
+        {podeVender && (
+          <NavLink to="/vendas/nova" className="barra-nova" aria-label="Nova venda">
+            <Icone nome="mais" />
           </NavLink>
-        ))}
+        )}
+        {principais.slice(lado).map((m) => <ItemBarra key={m.rota} m={m} />)}
         <button type="button" className="barra-item" onClick={() => setMenuAberto(true)}>
-          <Icone nome="menu" />Menu
+          <span className="barra-icone"><Icone nome="menu" /></span>Menu
         </button>
       </nav>
     </div>
