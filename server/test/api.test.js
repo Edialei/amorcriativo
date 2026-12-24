@@ -248,6 +248,10 @@ describe('produção, entregas, financeiro e busca', () => {
     assert.equal(r.body.resumo.entregas_hoje, 3);
     assert.equal(r.body.resumo.entregues_hoje, 1);
     assert.equal(r.body.pendentes.length, 1);
+    assert.equal(r.body.ultimos7dias.length, 7);
+    assert.equal(r.body.ultimos7dias[6].data, hoje);
+    assert.equal(r.body.ultimos7dias[6].valor, 1064.3);
+    assert.equal(r.body.ultimos7dias[0].valor, 0);
   });
 
   test('a busca por "Maria" encontra o cliente e todos os pedidos dela', async () => {

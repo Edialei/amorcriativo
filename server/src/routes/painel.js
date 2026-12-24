@@ -22,6 +22,13 @@ rotaPainel.get('/', async (req, res) => {
        (select count(*) from pedidos where data_entrega = current_date and status = 'entregue') as entregues_hoje`,
   );
   const resumo = rows[0];
+  // Vendas dos últimos 7 dias (o último é hoje), com zero nos dias sem venda.
+  const { rows: ultimos7dias } = await q(
+    `select dia::text as data, coalesce(sum(p.total), 0) as valor, count(p.id) as pedidos
+     from (select current_date - 6 + i as dia from generate_series(0, 6) i) dias
+     left join pedidos p on p.data_venda = dias.dia and p.status <> 'cancelado'
+     group by dia order by dia`,
+  );
   const [pedidosHoje, entregasHoje, pendentes, avisos] = await Promise.all([
     listarPedidos({ venda: resumo.hoje, ordem: 'recentes' }, req.usuario),
     listarPedidos({ data: resumo.hoje }, req.usuario),
@@ -30,6 +37,7 @@ rotaPainel.get('/', async (req, res) => {
   ]);
   res.json({
     resumo,
+    ultimos7dias,
     pedidosHoje: pedidosHoje.filter((p) => p.status !== 'cancelado'),
     entregasHoje: entregasHoje.filter((p) => p.status !== 'cancelado'),
     pendentes,
