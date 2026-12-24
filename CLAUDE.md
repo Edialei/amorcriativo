@@ -7,6 +7,10 @@ Sistema web para a proprietária controlar vendas, clientes, produtos, produçã
 - Toda a interface, mensagens de erro da API, nomes de menu e textos de WhatsApp são em **português do Brasil**. Nunca usar menus ou botões em inglês.
 - Nomes de domínio em português no código e no banco (`pedidos`, `clientes`, `itens_pedido`, `entregador_id`, `situacao_pagamento`). Siga esse padrão em código novo.
 - Marca: rosa `#E6007E` e turquesa `#18BCC9`. Tokens em `:root` de `web/src/styles.css`. Layout mobile-first, botões grandes (mín. 46px), campos com fonte de 16px.
+- Visual "delicado e artesanal": títulos em **Baloo 2** e corpo em **Nunito**, auto-hospedadas via `@fontsource` (importadas em `web/src/main.jsx`; nada de CDN). Cartões brancos de 20px com sombra rosada (sem borda fina), botões em pílula com gradiente rosa, pastéis (`--rosa-pastel`, `--turquesa-pastel`, `--lilas-pastel`, `--ambar-pastel`, `--verde-pastel`) para agrupar. Corações só como detalhe discreto.
+- Logos em `web/public/`: `logo.png` (marca colorida, topo/menu/login), `logo-branca.png`, `monograma.png` (AC) e os ícones do app (`icone-192/512`, `icone-maskable-512`, `apple-touch-icon`, `favicon`). Todos com fundo transparente, exceto os dois ícones que precisam de fundo branco.
+- Ícones de interface: SVG de linha em `web/src/icones.jsx` (`<Icone nome="..." />`). Não usar emoji na interface (só dentro de textos que o cliente recebe, como as mensagens de WhatsApp).
+- Componentes de visual em `web/src/ui.jsx`: `Avatar` (iniciais com cor estável pelo nome), `Carregando` (esqueleto pulsante), `AvisosProvider`/`useAviso()` (aviso rápido que some sozinho; use no lugar de `texto-ok` fixo), `PedidoCartao`. Menu do celular: barra flutuante com botão central "Nova venda" (`.barra-nova`). Respeite `prefers-reduced-motion` (já tratado no fim de `styles.css`).
 - Status do pedido (valores no banco): `recebido`, `em_producao`, `pronto`, `saiu_entrega`, `entregue`, `cancelado`. Rótulos e cores em `web/src/menu.js` (`STATUS_INFO`). A cor nunca vem sozinha: sempre com texto.
 
 ## Comandos (rodar na raiz)
@@ -24,6 +28,8 @@ Sistema web para a proprietária controlar vendas, clientes, produtos, produçã
 - O `.env` fica fora do git e guarda `DATABASE_URL`, `JWT_SECRET` e `ADMIN_PIN`. Nunca imprimir a senha nem colocar o `.env` em commit. Há duas instâncias de PostgreSQL na máquina (portas 5432 e 5433), ambas com senha.
 - Fuso: o pool do `pg` envia `America/Recife` na conexão (exceto pelo pooler do Neon, que recusa; nele vale o `alter database` da migração 003). "Hoje" no servidor é sempre `current_date` do banco, nunca a data do Node. No navegador use `hoje()` de `web/src/fmt.js`.
 - `pg` devolve `date` como texto `AAAA-MM-DD` e `numeric` como número (parsers em `server/src/db.js`). Não converter datas com `new Date()` sem cuidado de fuso.
+
+- O `npm run build` do Vite **não acusa import esquecido** (vira `ReferenceError` só no navegador). Ao criar componente ou hook novo, confira o `import` em cada arquivo que o usa e abra a tela para testar. Para ver as telas sem o banco da máquina: subir PostgreSQL temporário, `npm start` com `DATABASE_URL` e `PORT=3100` e tirar capturas com o Chrome em modo headless.
 
 ## Regras de negócio que não são óbvias
 
