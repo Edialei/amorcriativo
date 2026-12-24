@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { useDados, useDebounce } from '../hooks.js';
 import { brl, dataBR, telefone } from '../fmt.js';
-import { Campo, Erro, Estado, Modal, TituloPagina } from '../ui.jsx';
+import { Avatar, Campo, Erro, Estado, Modal, TituloPagina } from '../ui.jsx';
 
 export function FormCliente({ inicial, aoSalvar, aoCancelar }) {
   const [c, setC] = useState({
@@ -70,12 +70,18 @@ export default function Clientes() {
         <div className="grade-cartoes">
           {dados?.map((c) => (
             <Link key={c.id} to={`/clientes/${c.id}`} className="cartao cartao-link cartao-cliente">
-              <strong>{c.nome}</strong>
-              <span>{telefone(c.whatsapp)}{c.bairro ? ` · ${c.bairro}` : ''}</span>
-              <span className="cartao-rodape">
-                {c.total_pedidos} pedido(s) · {brl(c.total_comprado)}
-                {c.ultimo_pedido && <small> · último em {dataBR(c.ultimo_pedido)}</small>}
-              </span>
+              <div className="pedido-topo">
+                <Avatar nome={c.nome} />
+                <div className="pedido-id">
+                  <strong className="cartao-nome">{c.nome}</strong>
+                  <small>{telefone(c.whatsapp)}{c.bairro ? ` · ${c.bairro}` : ''}</small>
+                </div>
+              </div>
+              <div className="cliente-numeros">
+                <span className="chip-data">{c.total_pedidos} pedido(s)</span>
+                <span className="chip-data chip-valor">{brl(c.total_comprado)}</span>
+                {c.ultimo_pedido && <small>último em {dataBR(c.ultimo_pedido)}</small>}
+              </div>
             </Link>
           ))}
         </div>

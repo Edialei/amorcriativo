@@ -157,14 +157,20 @@ export function PedidoCartao({ pedido, aoMudar, comAcoes = false }) {
   const link = usuario.perfil !== 'entregador' ? `/vendas/${pedido.id}` : null;
   const corpo = (
     <>
-      <div className="cartao-linha">
-        <strong className="cartao-numero">Pedido #{pedido.numero_fmt}</strong>
+      <div className="pedido-topo">
+        <Avatar nome={pedido.cliente_nome} />
+        <div className="pedido-id">
+          <div className="cartao-nome">{pedido.cliente_nome}</div>
+          <small className="cartao-numero">Pedido #{pedido.numero_fmt}</small>
+        </div>
         <StatusBadge status={pedido.status} />
       </div>
-      <div className="cartao-nome">{pedido.cliente_nome}</div>
       <div className="cartao-produto">{resumoItens(pedido.itens)}</div>
       <div className="cartao-linha cartao-rodape">
-        <span>Entrega: {dataBR(pedido.data_entrega).slice(0, 5)}{pedido.hora_entrega ? ` às ${pedido.hora_entrega}` : ''}</span>
+        <span className="chip-data">
+          <Icone nome="calendario" tamanho={14} />
+          {dataBR(pedido.data_entrega).slice(0, 5)}{pedido.hora_entrega ? ` às ${pedido.hora_entrega}` : ''}
+        </span>
         {mostraValores && (
           <span className="cartao-valor">
             {brl(pedido.total)}

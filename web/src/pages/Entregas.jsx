@@ -57,7 +57,10 @@ export default function Entregas() {
         <ol className="lista-entregas">
           {dados?.map((p) => (
             <li key={p.id} className={`entrega entrega-${STATUS_INFO[p.status]?.cor}`}>
-              <div className="entrega-hora">{p.hora_entrega ?? 'Sem hora'}</div>
+              <div className="entrega-hora">
+                <span className="entrega-hora-pilula">{p.hora_entrega ?? 'Sem hora'}</span>
+                <span className="entrega-fio" aria-hidden="true" />
+              </div>
               <div className="entrega-corpo">
                 <div className="cartao-linha">
                   <span className="entrega-nome"><Icone nome="usuario" tamanho={18} /> {p.cliente_nome}</span>

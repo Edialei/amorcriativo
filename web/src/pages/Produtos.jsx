@@ -112,6 +112,7 @@ export default function Produtos() {
             <article key={p.id} className={`produto ${p.disponivel ? '' : 'produto-indisponivel'}`}>
               <div className="produto-foto">
                 {p.foto ? <img src={`/uploads/${p.foto}`} alt={p.nome} loading="lazy" /> : <Icone nome="produtos" tamanho={44} />}
+                {!p.disponivel && <span className="produto-etiqueta">Indisponível</span>}
               </div>
               <div className="produto-info">
                 <strong>{p.nome}</strong>
@@ -119,7 +120,6 @@ export default function Produtos() {
                 {p.descricao && <p>{p.descricao}</p>}
                 <div className="produto-rodape">
                   <b>{brl(p.preco)}</b>
-                  <span className={`selo ${p.disponivel ? 'selo-verde' : 'selo-vermelho'}`}>{p.disponivel ? 'Disponível' : 'Indisponível'}</span>
                 </div>
                 {admin && (
                   <div className="grupo-botoes">
